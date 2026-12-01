@@ -30,7 +30,7 @@ jobs:
           gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
           passphrase: ${{ secrets.GPG_PASSPHRASE }}
       - name: Setup
-        uses: ./.github/actions/setup
+        uses: $/.github/actions/setup
       - name: Cut ${{ github.event.inputs.version }} version
         run: npm version --sign-git-tag=true ${{ github.event.inputs.version }}
       - name: Record prerelease channel
@@ -41,8 +41,7 @@ jobs:
             *-*) channel="${VERSION#*-}"; channel="${channel%%.*}" ;;
             *) echo "Stable release, no channel note required."; exit 0 ;;
           esac
-          git fetch origin "+refs/notes/semantic-release:refs/notes/semantic-release" || true
-          git notes --ref semantic-release add --force \
+          git notes --ref "semantic-release-v$VERSION" add --force \
             --message "{\"channels\":[\"$channel\"]}" "v$VERSION^{commit}"
-          git push origin refs/notes/semantic-release
+          git push origin "refs/notes/semantic-release-v$VERSION"
           echo "Recorded v$VERSION on the '$channel' channel."
